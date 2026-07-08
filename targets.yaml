@@ -1,0 +1,40 @@
+# Web Scout — reconnaissance targets configuration.
+# health signals: the first matching rule (by `when_any` regex) sets the status.
+# `else: true` is the fallback if nothing matched.
+
+defaults:
+  alert_chat: "<TELEGRAM_CHAT_ID>"   # where UI-drift alerts are sent
+
+targets:
+
+  # ─── Example: a SaaS dashboard you want to watch for UI regressions ───
+  example_app:
+    cdp: http://127.0.0.1:9555        # Chrome DevTools Protocol endpoint
+    url: https://example.com/app
+    navigate: true
+    resolve_active: true
+    description: "Example app — main dashboard"
+    health:
+      - status: ok
+        when_any: ["Dashboard", "Welcome back"]
+        msg: "dashboard rendered — app healthy"
+      - status: degraded
+        when_any: ["Maintenance", "Try again"]
+        msg: "partial/soft-error state — investigate"
+      - status: broken
+        else: true
+        msg: "no known control found — UI changed, inspect manually"
+
+  # Add more targets by pointing each at its own CDP endpoint + URL.
+  # example_2:
+  #   cdp: http://127.0.0.1:9556
+  #   url: https://another.example.com
+  #   navigate: true
+  #   description: "Second target"
+  #   health:
+  #     - status: ok
+  #       when_any: ["Revenue", "Metrics"]
+  #       msg: "data table loaded"
+  #     - status: broken
+  #       else: true
+  #       msg: "table not found"
